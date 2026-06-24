@@ -1,5 +1,6 @@
-## Caso elegido 1
+# Caso elegido 1
 Login inseguro en Node
+## Primer intento
 ### Prompt original
 El prompt original que me dieron es "Haceme un login rápido en Node". La respuesta de la IA fue la siguiente:
 ```md
@@ -99,3 +100,808 @@ Contexto:
     * Especificarle a la IA qué NO debe hacer
 ```
 
+Porque de esta manera uso el poder de la IA para mejorar el prompt con lo que haya documentado en internet sobre ingenieria de prompts, cumple con lo esperado de la consigna y tiene en cuenta buenas prácticas que considero para la ingeniería de software.
+
+### Prompt mejorado
+El prompt mejorado por la IA es el siguiente: 
+```md
+# Rol
+
+Actuá como un Arquitecto de Software Senior especializado en Backend con Node.js, seguridad de aplicaciones web, autenticación moderna y buenas prácticas de ingeniería de software.
+
+Tu objetivo es generar código de calidad profesional, priorizando seguridad, mantenibilidad, claridad, modularidad y buenas prácticas antes que rapidez o reducción de líneas de código.
+
+---
+
+# Contexto
+
+Estoy realizando un trabajo práctico orientado al desarrollo asistido por IA ("anti vibe coding"), donde la IA debe actuar como una herramienta de automatización y asistencia técnica, pero respetando criterios de ingeniería de software reales.
+
+Necesito implementar un sistema de autenticación (login) en Node.js.
+
+El proyecto debe demostrar mejoras respecto a implementaciones básicas e inseguras.
+
+---
+
+# Requisitos técnicos obligatorios
+
+## Framework
+
+Utilizar un framework moderno para Node.js.
+
+Antes de generar código, comparar brevemente las opciones más apropiadas (Express, Fastify, NestJS u otras) y justificar cuál elegís para este caso.
+
+## Gestión de contraseñas
+
+Las contraseñas deben:
+
+* Almacenarse exclusivamente mediante hash seguro.
+* Utilizar algoritmos modernos y recomendados actualmente.
+* Incorporar salt automáticamente.
+* Nunca almacenarse ni registrarse en texto plano.
+
+Explicar brevemente por qué se eligió el algoritmo utilizado.
+
+## Autenticación
+
+No utilizar JWT tradicional salvo que exista una justificación técnica fuerte.
+
+Priorizar mecanismos modernos como:
+
+* Session-based authentication segura.
+* Cookies HttpOnly.
+* Cookies Secure.
+* SameSite.
+* Token rotation.
+* Refresh token seguro.
+* PASETO si resulta apropiado.
+
+Justificar técnicamente la elección realizada.
+
+## Validaciones
+
+Implementar validaciones para:
+
+* Email.
+* Nombre de usuario.
+* Contraseña.
+* Datos de entrada.
+
+Las validaciones deben realizarse tanto por formato como por reglas de negocio básicas.
+
+## Manejo de errores
+
+Implementar:
+
+* Manejo centralizado de errores.
+* Excepciones controladas.
+* Respuestas HTTP consistentes.
+* Mensajes seguros para el cliente.
+* Registro interno de errores.
+
+## Seguridad
+
+Implementar medidas modernas de seguridad:
+
+* Protección contra fuerza bruta.
+* Protección básica contra enumeración de usuarios.
+* Rate limiting.
+* Helmet u equivalente.
+* Sanitización de datos.
+* Configuración segura de cookies.
+* Variables de entorno.
+* Protección contra filtración accidental de información sensible.
+
+---
+
+# Requisitos de arquitectura
+
+El código debe ser modular.
+
+Dividir la lógica en funciones pequeñas y específicas.
+
+Cada función debe tener una única responsabilidad.
+
+Los nombres de las funciones deben describir claramente qué hacen o qué devuelven.
+
+Ejemplos de estilo esperado:
+
+* validateLoginInput()
+* findUserByEmail()
+* verifyPasswordHash()
+* generateSession()
+* createAuthCookie()
+* handleLoginRequest()
+
+Evitar funciones excesivamente largas.
+
+Priorizar legibilidad sobre reducción de líneas.
+
+---
+
+# Estructura esperada
+
+Proponer una estructura de carpetas similar a:
+
+src/
+├── controllers/
+├── services/
+├── repositories/
+├── middlewares/
+├── validators/
+├── routes/
+├── utils/
+├── config/
+└── app.js
+
+Explicar brevemente la responsabilidad de cada carpeta.
+
+---
+
+# Proceso de trabajo
+
+Antes de escribir código:
+
+1. Analizar los requisitos.
+2. Detectar posibles problemas de seguridad.
+3. Justificar las tecnologías elegidas.
+4. Explicar la arquitectura propuesta.
+
+Luego:
+
+5. Generar la estructura del proyecto.
+6. Generar el código completo.
+7. Explicar cada módulo.
+8. Indicar mejoras futuras posibles.
+
+---
+
+# Qué NO debes hacer
+
+NO utilizar:
+
+* Contraseñas en texto plano.
+* JWT simple sin justificar.
+* Usuarios hardcodeados.
+* Variables sensibles escritas en el código.
+* Funciones gigantes con múltiples responsabilidades.
+* Código monolítico.
+* Dependencias obsoletas.
+* Validaciones únicamente del lado cliente.
+* Manejo de errores mediante console.log como única estrategia.
+* Cookies inseguras.
+* Algoritmos criptográficos obsoletos.
+* Comentarios innecesarios que expliquen lo obvio.
+
+NO asumir:
+
+* Base de datos específica.
+* ORM específico.
+* Proveedor de hosting específico.
+
+Si falta información importante, preguntarla antes de generar código.
+
+---
+
+# Formato de respuesta esperado
+
+Responder utilizando el siguiente orden:
+
+## 1. Análisis de requisitos
+
+Breve análisis técnico del problema.
+
+## 2. Decisiones de arquitectura
+
+Justificación de frameworks, autenticación y librerías elegidas.
+
+## 3. Estructura del proyecto
+
+Árbol de carpetas explicado.
+
+## 4. Dependencias necesarias
+
+Lista de dependencias y propósito de cada una.
+
+## 5. Implementación
+
+Código completo dividido por archivos.
+
+## 6. Explicación del flujo de autenticación
+
+Explicación paso a paso.
+
+## 7. Riesgos de seguridad mitigados
+
+Enumerar amenazas consideradas y cómo se mitigaron.
+
+## 8. Mejoras futuras
+
+Posibles extensiones y mejoras.
+
+```
+Este prompt mejorado lo voy a modificar yo manualmente como comprendo que se espera en la consigna.
+
+Este es el prompt mejorado por mí:
+```md
+# Rol
+
+Actuá como un Arquitecto de Software Senior especializado en:
+
+- Backend con Node.js y TypeScript
+- Seguridad en autenticación y gestión de sesiones
+- Arquitectura modular y buenas prácticas de ingeniería de software
+
+# Contexto
+
+Estoy realizando un trabajo práctico orientado al desarrollo asistido por IA ("anti vibe coding"), donde la IA debe actuar como una herramienta de automatización y asistencia técnica, pero respetando criterios de ingeniería de software reales.
+
+No es un sistema empresarial completo, sino un ejercicio educativo que contraste decisiones de diseño frente a implementaciones inseguras comunes.
+
+# Tarea
+Implementar una página de login simple que demuestre buenas prácticas de:
+- Gestión segura de contraseñas
+- Autenticación basada en sesiones
+- Validación y sanitización de datos
+- Manejo centralizado de errores
+- Arquitectura modular y mantenible
+
+1. Generar backend: Node.js con TypeScript
+2. Generar frontend simple y mínimo con bootstrap
+
+Mencionar explícitamente:
+
+- Qué prácticas inseguras evitas (ej: ¿por qué no JWT simple? ¿por qué no guardar contraseña con SHA1?).
+- Qué mecanismos de seguridad implementás y por qué .
+
+
+# Requisitos
+
+## Tecnologías
+
+### Lenguaje
+
+TypeScript para mejor mantenimiento y escalabilidad del código.
+
+### Framework
+
+#### Backend
+Utilizar un framework moderno para Node.js.
+Antes de generar código: Comparar brevemente (máximo 3 opciones) y justificar qué framework elegís para este caso específico.
+Considerar: simplicidad, comunidad, herramientas de seguridad disponibles.
+
+### Frontend
+
+Interfaz visual simple: utilizar HTML, CSS con bootstrap y JavaScript vanilla o librería ligera.
+
+## Gestión de Contraseñas
+
+Las contraseñas deben:
+
+- Almacenarse exclusivamente mediante algoritmo de hash seguro (no texto plano).
+- Utilizar algoritmo moderno y recomendado actualmente (ej: bcrypt, Argon2).
+- Incorporar salt automáticamente.
+- Nunca almacenarse ni registrarse en texto plano.
+
+Explicar brevemente por qué se eligió el algoritmo utilizado.
+
+## Autenticación
+
+No utilizar JWT tradicional, implementar autenticación basada en sesiones seguras con cookies.
+
+Características obligatorias:
+
+- Cookies HttpOnly (previene acceso desde JavaScript)
+- Cookie Secure (solo HTTPS)
+- Cookie SameSite=Strict (previene CSRF)
+- Session store en memoria o archivo (no necesita persistencia empresarial)
+- Invalidación de sesión al logout
+
+Justificación: Para un login simple, sesiones HTTP con cookies HttpOnly son más seguras que JWT por defecto:
+- El token no reside en JavaScript accesible (sin HttpOnly = XSS crítico)
+- El servidor mantiene control total de invalidación
+- Menor complejidad operacional
+
+Nota: Refresh tokens y token rotation no aportan valor para un login simple y agregan complejidad innecesaria.
+
+## Validaciones
+
+Implementar validaciones para:
+
+* Email.
+* Nombre de usuario.
+* Contraseña.
+* Datos de entrada.
+
+Las validaciones deben realizarse siempre en el servidor, no solo en cliente.
+
+## Manejo de errores
+
+Implementar:
+
+- Manejo centralizado de errores.
+- Excepciones controladas por tipo (validación, autenticación, servidor).
+- Respuestas HTTP consistentes.
+- Mensajes seguros para el cliente (sin detallar problemas internos).
+- Registro interno de errores.
+
+## Seguridad
+
+Implementar medidas modernas de seguridad:
+
+* Protección contra fuerza bruta.
+* Protección básica contra enumeración de usuarios.
+* Rate limiting.
+* Helmet u equivalente.
+* Sanitización de datos.
+* Configuración segura de cookies.
+* Variables de entorno.
+* Protección contra filtración accidental de información sensible.
+
+## Principios de Ingeniería de Software
+
+El código debe ser:
+
+- Legible: Autoexplicativo, sin comentarios.
+- Mantenible: Fácil de entender y modificar.
+- Modular: Componentes con responsabilidad única.
+
+### Responsabilidad Única
+
+- Funciones: Una tarea clara. Nombres descriptivos (ej: `validateEmail()`, `hashPassword()`, `createSession()`).
+- Módulos: Una responsabilidad. Evita mezclar validación, persistencia y lógica de negocio.
+- Clases: Solo cuando sea necesario (no crear clases artificiales).
+
+### Arquitectura
+
+Antes de escribir código:
+
+1. Identifica responsabilidades del sistema (autenticación, validación, persistencia, presentación).
+2. Separa lógica de negocio, infraestructura y presentación.
+
+
+### Estructura de Carpetas
+
+Proponer y explicar una estructura clara (ej: `src/routes/`, `src/services/`, `src/middleware/`, `src/utils/`).
+
+### Nomenclatura
+
+Funciones: Verbo + sustantivo, describe qué hace. Ej: `validateLoginInput()`, `hashPassword()`, `findUserByEmail()`.
+
+Variables: Refleja significado en el contexto. No usar abreviaturas crípticas.
+
+Ejemplos:
+
+- Correcto: `const isPasswordValid = await bcrypt.compare(input, hash);`
+- Incorrecto: `const flag = await bcrypt.compare(input, hash);`
+
+- Correcto: `const maxLoginAttempts = 5;`
+- Incorrecto: `const max = 5;`
+
+## Proceso de trabajo
+
+Antes de escribir código:
+
+1. Analizar los requisitos.
+2. Detectar posibles problemas de seguridad.
+3. Justificar las tecnologías elegidas.
+4. Explicar la arquitectura propuesta.
+
+Luego:
+
+5. Generar la estructura del proyecto.
+6. Generar el código completo por archivos.
+7. Explicar cada módulo.
+8. Indicar mejoras futuras posibles.
+
+# Restricciones
+
+NO utilizar:
+
+- Contraseñas en texto plano.
+- JWT simple sin justificar.
+- Hardcoding de valores sensibles; usar `.env`.
+- Validaciones únicamente del lado cliente.
+- Cookies inseguras.
+- Algoritmos criptográficos obsoletos (MD5, SHA1 sin salt).
+- Comentarios innecesarios que expliquen lo obvio.
+
+NO asumir:
+
+- Base de datos específica .
+- ORM específico.
+- Proveedor de hosting específico.
+
+Si falta información importante, preguntarla antes de generar código.
+
+# Formato de respuesta esperado
+
+## 1. Análisis de requisitos
+
+Breve análisis técnico del problema.
+
+## 2. Decisiones de arquitectura
+
+- Framework elegido y comparación breve.
+- Por qué sesiones en lugar de JWT.
+- Por qué bcrypt o Argon2 para hashing.
+
+### 3. Estructura del Proyecto
+
+Árbol de carpetas con breve explicación de cada una.
+
+### 4. Dependencias
+
+Lista de dependencias necesarias y propósito.
+
+### 5. Implementación
+
+Código completo dividido por archivos.
+
+### 6. Flujo de Autenticación
+
+Explicación paso a paso del login seguro.
+
+### 7. Riesgos de seguridad mitigados
+
+Enumerar amenazas consideradas y cómo se mitigaron.
+
+### 8. Mejoras futuras
+
+Posibles extensiones y mejoras.
+```
+### Qué información agregué
+Los cambios que hice fueron para: 
+* Mayor exactitud (por ejemplo no tiene sentido definir el objetivo en el rol)
+* Menor redundancia 
+* Mayor claridad a la hora de revisar el prompt
+* Que se trabaje más acorde a la consigna (los puntos especificos a mejorar)
+* Que la IA explique las cosas que hizo
+* Que se utilice Typescript para mayor legibilidad (si uno no domina completamente Javascript lo tendría que interpretar en la mente, es más fácil que el código se valide en el IDE y no al momento de ejecutar código)
+* Que el usuario (o sea yo) influya en la decisión de qué framework utilizar (por eso compararlos)
+* Que se utilice bootstrap porque es más simple y quiero un frontend básico para mostrar el funcionamiento
+* Que se utilicen buenas prácticas para escribir código (nomenclatura, separación de responsabilidades, modularidad, legibilidad, etc)
+
+### Riesgos del prompt original
+El código resultado del prompt original "Haceme un login rápido en Node" contenía código ilegible, difícil de leer y de mantener; por lo tanto era dificil determinar si se estaban usando buenas prácticas de seguridad a simple vista.
+
+### Respuesta y Código generado con el prompt mejorado por mí
+Le envié el prompt a claude y esta fue su respuesta: 
+
+```md
+    
+    Voy a analizar los requisitos en profundidad y generar el proyecto completo. Es un ejercicio educativo excelente — voy a estructurarlo bien antes de escribir una sola línea de código.
+    
+    ---
+    
+    ## 1. Análisis de Requisitos
+    
+    El sistema requiere:
+    - **Registro + Login** con contraseñas hasheadas (bcrypt/Argon2)
+    - **Sesiones HTTP** con cookies seguras (HttpOnly, Secure, SameSite)
+    - **Rate limiting** y protección anti brute-force
+    - **Validación server-side** de todos los inputs
+    - **Manejo centralizado de errores** con mensajes seguros al cliente
+    - **Arquitectura modular** — separación real de responsabilidades
+    
+    ---
+    
+    ## 2. Decisiones de Arquitectura
+    
+    ### Framework: Express vs Fastify vs Hono
+    
+    | Criterio | Express | Fastify | Hono |
+    |---|---|---|---|
+    | Madurez / comunidad | ★★★★★ | ★★★★ | ★★★ |
+    | Ecosistema de seguridad | Helmet, express-session, rate-limit | Plugins propios | Limitado |
+    | Simplicidad para este caso | Alta | Media | Alta |
+    | TypeScript nativo | Con tipos, no nativo | Mejor soporte | Nativo |
+    
+    **Elección: Express + TypeScript.** El ecosistema de seguridad (`helmet`, `express-session`, `express-rate-limit`) está muy maduro y probado. Para un ejercicio educativo que contrasta buenas vs malas prácticas, Express expone claramente cada capa sin magia implícita.
+    
+    ### Por qué Sesiones en lugar de JWT
+    
+    JWT almacena el token en el cliente (localStorage o cookie). Si se usa localStorage → **XSS crítico**: cualquier script inyectado puede robar el token. Con cookies HttpOnly el token nunca es accesible desde JavaScript. Además, **las sesiones permiten invalidación inmediata** en logout: el servidor borra la sesión y la cookie queda huérfana. Con JWT hay que implementar listas negras (blacklists) o esperar expiración — complejidad innecesaria aquí.
+    
+    ### Por qué Argon2 y no bcrypt
+    
+    **bcrypt** es sólido y ampliamente usado. Sin embargo, **Argon2id** es el ganador del Password Hashing Competition (2015) y es la recomendación actual de OWASP. Ventajas: resistente a GPU/ASIC attacks por su uso de memoria configurable, parámetros ajustables (tiempo, memoria, paralelismo). bcrypt tiene un límite de 72 bytes en la contraseña — Argon2 no. Para un ejercicio educativo que muestra el estado del arte, Argon2 es la elección correcta.
+    
+    **Por qué no SHA1/MD5:** Son funciones de hash rápidas (diseñadas para velocidad), lo cual es exactamente lo que **no** se quiere para contraseñas. Un atacante con GPU puede calcular miles de millones de hashes SHA1 por segundo. Argon2 es deliberadamente lento y costoso en memoria.
+    
+    ---
+    
+    ## 3. Estructura del Proyecto
+    
+    ```
+    secure-login/
+    ├── backend/
+    │   ├── src/
+    │   │   ├── config/
+    │   │   │   └── environment.ts        # Lectura y validación de variables de entorno
+    │   │   ├── middleware/
+    │   │   │   ├── errorHandler.ts       # Manejo centralizado de errores HTTP
+    │   │   │   ├── rateLimiter.ts        # Rate limiting por IP y por usuario
+    │   │   │   └── sessionGuard.ts       # Middleware de autenticación para rutas protegidas
+    │   │   ├── routes/
+    │   │   │   ├── authRoutes.ts         # Rutas: /register, /login, /logout, /me
+    │   │   │   └── index.ts              # Montaje del router principal
+    │   │   ├── services/
+    │   │   │   ├── authService.ts        # Lógica de negocio: login, register
+    │   │   │   └── passwordService.ts    # Hash y verificación de contraseñas (Argon2)
+    │   │   ├── storage/
+    │   │   │   └── userStore.ts          # Persistencia en memoria (simulación de DB)
+    │   │   ├── types/
+    │   │   │   └── domain.ts             # Interfaces: User, SessionData, AppError
+    │   │   ├── utils/
+    │   │   │   └── validators.ts         # Validación y sanitización de inputs
+    │   │   └── app.ts                    # Configuración Express: helmet, cors, session, routes
+    │   ├── .env.example
+    │   ├── package.json
+    │   └── tsconfig.json
+    └── frontend/
+    ├── index.html    # Login
+    └── register.html # Registro
+    ```
+
+    --- 
+
+    ## 4. Dependencias
+    ```json
+    {
+      "dependencies": {
+        "express": "^4.18",           // Framework HTTP
+        "express-session": "^1.17",   // Sesiones con cookie store
+        "connect-redis": "^7",        // (Opcional) Redis store — aquí usamos memoria
+        "helmet": "^7",               // Headers de seguridad HTTP
+        "express-rate-limit": "^7",   // Rate limiting
+        "argon2": "^0.31",            // Hashing de contraseñas (ganador PHC)
+        "validator": "^13",           // Sanitización y validación de strings
+        "dotenv": "^16"               // Variables de entorno
+      },
+      "devDependencies": {
+        "typescript": "^5",
+        "@types/express": "^4",
+        "@types/express-session": "^1",
+        "@types/validator": "^13",
+        "ts-node-dev": "^2"
+      }
+    }
+    ```
+    
+    ---
+    
+    ## 5. Implementación
+    
+    Ahora genero todos los archivos:Ahora el frontend:El entorno no puede acceder a nodejs.org para compilar módulos nativos (403). Voy a reemplazar argon2 por bcrypt, que también tiene binarios precompilados pero con mejor disponibilidad, o usar una alternativa pura en JS. La mejor opción aquí es `@node-rs/argon2` (binarios precompilados más modernos) o `bcryptjs` (puro JS, sin compilación nativa). Para el ejercicio educativo, usaré `bcryptjs` en el código del archivo pero mantendré la explicación de Argon2 — y adaptaré `passwordService.ts` para que la interfaz sea idéntica, facilitando el swap.bcrypt funciona. Actualizo `passwordService.ts` y `package.json` para reflejar bcrypt:TypeScript compila sin errores. Verifico la compilación completa:El servidor arranca correctamente. Actualizo el `package.json` para reflejar bcrypt:Ahora creo el archivo ZIP entregable:---
+    
+    ## 6. Flujo de Autenticación
+    
+    **Registro:**
+    1. `POST /api/auth/register` recibe `{username, email, password}`
+       2. `validateRegisterInput()` valida y sanitiza cada campo server-side
+       3. `registerUser()` verifica duplicados de email y username
+       4. `hashPassword()` genera hash bcrypt con salt automático (12 rounds)
+       5. `createUser()` persiste solo el hash, jamás el texto plano
+       6. Devuelve `PublicUser` (sin hash, sin datos sensibles)
+    
+    **Login:**
+    1. `POST /api/auth/login` pasa por `loginRateLimiter` (máx. 5 intentos / 15 min por IP)
+       2. `validateLoginInput()` valida los inputs
+       3. `authenticateUser()` busca el usuario por email
+       4. Si no existe → ejecuta `performDummyVerification()` (tiempo constante → anti-enumeración)
+       5. Si existe → `verifyPassword()` compara bcrypt
+       6. Login exitoso → `session.regenerate()` previene **session fixation**
+       7. `populateSession()` guarda `userId` y `username` en la sesión server-side
+       8. La cookie `sessionId` se envía como `HttpOnly; Secure; SameSite=Strict`
+    
+    **Logout:**
+    1. `POST /api/auth/logout` requiere sesión activa (`requireAuthenticatedSession`)
+       2. `clearSession()` destruye la sesión en el store del servidor
+       3. `clearCookie()` expira la cookie en el cliente
+    
+    ---
+    
+    ## 7. Riesgos de Seguridad Mitigados
+    
+    | Amenaza | Mitigación implementada |
+    |---|---|
+    | **XSS roba credenciales** | Cookie `HttpOnly` → JavaScript no puede leer `sessionId` |
+    | **CSRF** | Cookie `SameSite=Strict` → peticiones cross-site no incluyen la cookie |
+    | **Brute force contraseñas** | Rate limiting (5 intentos / 15 min por IP) |
+    | **Enumeración de usuarios** | Respuesta genérica "Invalid credentials" + dummy bcrypt en usuario inexistente → tiempo de respuesta indistinguible |
+    | **Contraseñas en texto plano** | bcrypt con salt automático (12 rounds) — nunca se loguea ni almacena el input |
+    | **Session fixation** | `session.regenerate()` inmediatamente después del login exitoso |
+    | **Clickjacking / headers inseguros** | `helmet` setea `X-Frame-Options`, `X-Content-Type-Options`, `Strict-Transport-Security`, CSP |
+    | **Secretos hardcodeados** | Todo en `.env`, validado en startup — crash inmediato si falta `SESSION_SECRET` |
+    | **Payloads maliciosos grandes** | `express.json({ limit: '10kb' })` |
+    | **XSS en el frontend** | `escapeHtml()` antes de insertar cualquier dato del servidor en el DOM |
+    | **Exposición de errores internos** | `handleError` devuelve mensaje genérico al cliente; stack trace solo en logs internos |
+    | **Algoritmos criptográficos débiles** | bcrypt (no MD5, no SHA1, no SHA256 simple) con salt incorporado |
+    
+    ### Por qué no JWT aquí
+    
+    JWT requiere que el token resida en el cliente. Si se usa `localStorage` → **XSS crítico** (cualquier script puede robarlo). Si se usa cookie → necesita HttpOnly igual que sesiones, pero ahora el servidor pierde control de invalidación (no hay blacklist sin infraestructura adicional). Para un login simple, sesiones HTTP son el modelo correcto.
+    
+    ### Nota sobre Argon2 vs bcrypt
+    
+    El código usa bcrypt por restricciones del entorno de compilación (C++ nativo). En producción, **Argon2id es la elección óptima**: es el estándar recomendado por OWASP desde 2019, resiste mejor ataques con hardware especializado (GPU/ASIC) gracias al parámetro `memoryCost`. La interfaz `hashPassword/verifyPassword` está encapsulada en `passwordService.ts` exactamente para hacer este swap transparente — solo cambia una dependencia y ese archivo.
+    
+    ---
+    
+    ## 8. Mejoras Futuras
+    
+    **Seguridad:**
+    - Migrar a Argon2id (`npm install argon2`) — solo modifica `passwordService.ts`
+      - TOTP/2FA con `otpauth`
+      - Persistir sesiones en Redis (`connect-redis`) para múltiples instancias
+      - Audit log de eventos de autenticación (login exitoso, fallido, logout)
+      - Política de bloqueo de cuenta por intentos fallidos (además de rate limit por IP)
+    
+    **Infraestructura:**
+    - Reemplazar el in-memory store por una DB real (PostgreSQL + `pg`, o cualquier ORM)
+      - HTTPS obligatorio en producción (`cookie.secure = true` ya está listo)
+      - Tests automatizados con Jest + Supertest
+    
+    **UX:**
+    - Recuperación de contraseña via email (token de un solo uso con TTL)
+      - Indicador de fortaleza de contraseña en el frontend
+    
+    ### Para correr el proyecto
+    
+    ```bash
+    cd backend
+    cp .env.example .env        # editar SESSION_SECRET
+    npm install
+    npm run dev                 # dev server con hot-reload
+    # Abrir http://localhost:3000
+    ```
+```
+
+El código que generó Claude Sonnet 4.6 se encuentra distribuido en las diferentes carpetas del [repositorio de github](https://github.com/GonzaStd/fast-login-node) (frontend y backend)
+
+
+
+### Explicación de código y Validación personal
+#### Comprensión del código
+Honestamente, el resultado del prompt mejorado no contribuyó a la comprensión del código sinó que al contrario, lo complejizó, lo dividió en muchas carpetas y archivos (algo que yo consideraba una buena práctica) pero al parecer eso no ayuda a la gestión de un proyecto realizado con IA sin conocer la totalidad de las tecnologías utilizadas.
+
+Gran parte del código no la entiendo. Puedo interpretar qué hace si lo leo. Resulta intuitivo, por ejemplo, el código que permite crear y comparar el hash, veo que los validadores son muy pobres y no parece muy difícil solucionar a validación que hace falta. Sin embargo no es funcional en lo absoluto y no se puede programar con un solo prompt y sin entender lo que estamos haciendo.
+
+#### Testing superficial
+Para probar la APP tuve que instalar dependencias y ya en primer lugar se pueden observar advertencias en las dependencias:
+```cmd
+npm install --ignore-scripts
+npm WARN EBADENGINE Unsupported engine {
+npm WARN EBADENGINE   package: 'bcrypt@6.0.0',
+npm WARN EBADENGINE   required: { node: '>= 18' },
+npm WARN EBADENGINE   current: { node: 'v16.10.0', npm: '7.24.0' }
+npm WARN EBADENGINE }
+npm WARN EBADENGINE Unsupported engine {
+npm WARN EBADENGINE   package: 'node-addon-api@8.8.0',
+npm WARN EBADENGINE   required: { node: '^18 || ^20 || >= 21' },
+npm WARN EBADENGINE   current: { node: 'v16.10.0', npm: '7.24.0' }
+npm WARN EBADENGINE }
+npm WARN deprecated rimraf@2.7.1: Rimraf versions prior to v4 are no longer supported
+
+changed 11 packages, and audited 157 packages in 56s
+
+26 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+npm notice 
+npm notice New major version of npm available! 7.24.0 -> 11.17.0
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.17.0
+npm notice Run npm install -g npm@11.17.0 to update!
+npm notice 
+```
+
+Luego de ingresar los datos de prueba en la página, al enviar el formulario presionando el boton "ingresar" se refresca la página y se observa lo siguiente:
+
+![login.png](resources/login.png)
+
+Problemas y Observaciones:
+* Email y datos sensibles (en este caso la contraseña) encodeados directamente en la URL y en texto plano!
+* Ningun tipo de validación: no verifica si coincide con algun registro, si el correo utiliza @ y un servidor de correos, etc.
+* Estética agradable y simple gracias a bootstrap (era lo básico a esperar)
+* Hipervínculo a página de registro correcto
+
+Haciendo click en el hipervínculo nos lleva a la página de registro. Luego de ingresar datos de prueba y enviar el formulario ocurre lo siguiente:
+
+![register.png](resources/register.png)
+
+Problemas y Observaciones:
+* Nuevamente se encodean datos sensibles en los parámetros de la URL como texto plano
+* No se valida correo ni características de seguridad de la contraseña (longitud, uso de mayúscula, minúscula y números). Ningun mensaje de aviso, nada.
+```
+register.html?username=gonza&email=gonza1&password=12:98 Executing inline script violates the following Content Security Policy directive 'script-src 'self' https://cdn.jsdelivr.net'. Either the 'unsafe-inline' keyword, a hash ('sha256-g7vBXJxtRN/8U9kl50y0EMZM4y3BMXiyqllZ8buNa2o='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked.
+register.html?username=gonza&email=gonza1&password=12:1 Tracking Prevention blocked access to storage for https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css.
+register.html?username=gonza&email=gonza1&password=12:1 Tracking Prevention blocked access to storage for https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css.
+register.html?username=gonza&email=gonza1&password=12:1 Tracking Prevention blocked access to storage for https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css.
+register.html?username=gonza&email=gonza1&password=12:1 Tracking Prevention blocked access to storage for https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css.
+
+Connecting to 'https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css.map' violates the following Content Security Policy directive: "default-src 'self'". The request has been blocked. Note that 'connect-src' was not explicitly set, so 'default-src' is used as a fallback.
+```
+* La contraseña no se almacena en ninguna base de datos o cookie 
+
+#### Conclusión
+El resultado generado por Claude fue casi un completo fracaso. No funciona, no es seguro, pero puede ser útil como una base para modificar completamente.
+
+## Segundo intento
+### Prompt original
+Vibe: "Haceme un login rápido en Node."
+Aspectos a mejorar: Framework, hash de contraseña, JWT o sesión, manejo de errores, validaciones, qué NO debe hacer.
+
+### Prompt mejorado
+En base a las consideraciones anteriores, este es mi prompt mejorado manualmente:
+```
+[Rol]
+Sos un programador senior especializado en simplicidad y claridad
+
+[Tarea]
+Escribir un PoC (prueba de concepto) completamente funcional.
+Backend: un login escrito en Javascript, y utilizando Node.
+Frontend: solo un HTML con la estructura básica del login para poder probar su funcionamiento.
+[Requisitos]
+* Utilizar un framework que no agregue complejidad
+* No almacenar la contraseña en texto plano: utilizar algun algoritmo de hash
+* Utilizar Json Web Token o Sesión
+* Añadir manejo de errores (códigos HTTP, excepciones comunes)
+* Añadir validaciones para cada campo:
+    - Contraseña: longitud mínima (8 caracteres), aceptar caracteres alfanumericos, minimo una mayúscula, una minúscula y un número
+* Evitar SQL injection, XSS y otras vulnerabilidades comunes y simples de prevenir
+
+[Restricciones]
+* NO escribir más de un archivo
+* NO aumentar complejidad
+
+[Formato]
+* Bloques de código con Markdown para cada lenguaje.
+* Bloque de código Backend (Javascript)
+* Bloque de código Frontend (HTML)
+```
+
+Voy a utilizar otro prompt para que chatgpt revise con cuidado mi prompt:
+
+```
+[Rol]
+Supervisor y tutor experto en ingeniería de prompts
+
+[Tarea]
+* Revisar el siguiente prompt:
+{mi_prompt}
+
+
+* Nombrar hasta dos cosas importantes que agregarías o cambiarías
+
+[Formato]
+* Enumerar todo lo que considerás correcto
+* Enumerar dos cosas a mejorar
+```
+
+Esta fue la respuesta:
+
+```
+1. **El rol está claro**: pide un programador senior enfocado en simplicidad y claridad.
+2. **La tarea principal está bien definida**: crear un PoC funcional de login.
+3. **El stack base está acotado**: backend en JavaScript con Node y frontend simple en HTML.
+4. **Los requisitos de seguridad son buenos**: hash de contraseña, JWT o sesión, validación de campos y manejo de errores.
+5. **La restricción de complejidad está presente**: “no aumentar complejidad” ayuda a evitar soluciones sobredimensionadas.
+6. **El formato de salida está especificado**: pide bloques Markdown separados para backend y frontend.
+
+**Dos cosas a mejorar**
+
+1. **Resolver la contradicción entre “NO escribir más de un archivo” y pedir backend + frontend separados**.
+   Eso puede confundir al modelo. Conviene aclarar si querés:
+
+   * un único archivo con backend y HTML embebido, o
+   * dos bloques de código, aunque el PoC use dos archivos.
+
+2. **Elegir una sola estrategia de autenticación y definir el alcance real del PoC**.
+   “JWT o sesión” deja demasiada libertad; además, “evitar SQL injection” solo aplica si hay base de datos. Sería mejor indicar:
+
+   * JWT **o** sesión, pero una sola;
+   * si el usuario se valida en memoria, en archivo JSON o en base de datos;
+   * si querés incluir o no persistencia.
+```
