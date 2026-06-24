@@ -799,7 +799,7 @@ npm notice
 
 Luego de ingresar los datos de prueba en la página, al enviar el formulario presionando el boton "ingresar" se refresca la página y se observa lo siguiente:
 
-![login.png](resources/login.png)
+![login.png](resources/login-c1-a1.png)
 
 Problemas y Observaciones:
 * Email y datos sensibles (en este caso la contraseña) encodeados directamente en la URL y en texto plano!
@@ -809,7 +809,7 @@ Problemas y Observaciones:
 
 Haciendo click en el hipervínculo nos lleva a la página de registro. Luego de ingresar datos de prueba y enviar el formulario ocurre lo siguiente:
 
-![register.png](resources/register.png)
+![register.png](resources/register-c1-a1.png)
 
 Problemas y Observaciones:
 * Nuevamente se encodean datos sensibles en los parámetros de la URL como texto plano
@@ -905,3 +905,396 @@ Esta fue la respuesta:
    * si el usuario se valida en memoria, en archivo JSON o en base de datos;
    * si querés incluir o no persistencia.
 ```
+
+Prompt final para generar el código:
+```
+[Rol]
+Sos un programador senior especializado en simplicidad y claridad
+
+[Tarea]
+Escribir un PoC (prueba de concepto) completamente funcional.
+Backend: un login escrito en Javascript, y utilizando Node.
+Frontend: solo un HTML con la estructura básica del login para poder probar su funcionamiento.
+[Requisitos]
+* Utilizar un framework que no agregue complejidad
+* No almacenar la contraseña en texto plano: utilizar algun algoritmo de hash
+* Utilizar Json Web Token
+* Añadir manejo de errores (códigos HTTP, excepciones comunes)
+* Añadir validaciones para cada campo:
+    - Contraseña: longitud mínima (8 caracteres), aceptar caracteres alfanumericos, minimo una mayúscula, una minúscula y un número
+* Evitar vulnerabilidades comunes y simples de prevenir
+
+[Restricciones]
+* NO escribir más de un archivo por cada bloque de código (backend y frontend)
+* NO aumentar complejidad
+
+[Formato]
+* Bloques de código con Markdown para cada lenguaje.
+* Bloque de código Backend (Javascript)
+* Bloque de código Frontend (HTML)
+``` 
+### Qué información agregué
+Agregué Rol, tarea, requisitos, restricciones y formato de respuesta esperado. Le dije que sea simple y claro el código, que era una prueba de concepto, con el fin de que haga una prueba de concepto porque la idea era no hacer tantos archivos, simplemente ver que pueda hacer un login básico funcional. Que separe backend de frontend. Que implemente las mejoras sin agregar complejidad innecesaria, etc.
+Luego las mejoras que agregué fueron para aclarar la contradicción entre "NO escribir más de un archivo" y la necesidad de tener backend y frontend separados; y para definir claramente el uso de autenticación con JWT para evitar ambigüedades y que el prompt sea más exacto, hay que escribir con seguridad y exactitud, sinó puede alucinar más.
+
+### Código generado
+Esta fue la respuesta de Claude Sonnet 4.6 al prompt final:
+
+````md
+# PoC — Login con Node.js + JWT
+
+## Backend — `server.js`
+
+```javascript
+import express from "express";
+import bcrypt from "bcrypt";
+import jwt from "jsonwebtoken";
+import cors from "cors";
+
+const app = express();
+const PORT = 3000;
+const JWT_SECRET = process.env.JWT_SECRET || "cambia-este-secreto-en-produccion";
+const SALT_ROUNDS = 12;
+
+// ─── Middleware ───────────────────────────────────────────────────────────────
+app.use(express.json({ limit: "10kb" }));         // Evita payloads gigantes
+app.use(cors({ origin: "http://localhost:5500" })); // Restringe origen (Live Server)
+
+// ─── "Base de datos" en memoria (solo para el PoC) ───────────────────────────
+const users = new Map();
+
+// Usuario de prueba (password: Test1234)
+const seedHash = await bcrypt.hash("Test1234", SALT_ROUNDS);
+users.set("usuario@demo.com", { passwordHash: seedHash });
+
+// ─── Validaciones ─────────────────────────────────────────────────────────────
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const PASSWORD_RE = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[a-zA-Z\d]{8,}$/;
+
+function validateFields(email, password) {
+  if (!email || !password) return "Email y contraseña son obligatorios.";
+  if (!EMAIL_RE.test(email))    return "Formato de email inválido.";
+  if (!PASSWORD_RE.test(password))
+    return "La contraseña debe tener mínimo 8 caracteres alfanuméricos, una mayúscula, una minúscula y un número.";
+  return null;
+}
+
+// ─── Rutas ────────────────────────────────────────────────────────────────────
+
+// POST /register
+app.post("/register", async (req, res) => {
+  try {
+    const { email, password } = req.body;
+
+    const error = validateFields(email, password);
+    if (error) return res.status(400).json({ message: error });
+
+    const normalizedEmail = email.toLowerCase().trim();
+    if (users.has(normalizedEmail))
+      return res.status(409).json({ message: "El email ya está registrado." });
+
+    const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
+    users.set(normalizedEmail, { passwordHash });
+
+    return res.status(201).json({ message: "Usuario registrado correctamente." });
+  } catch {
+    return res.status(500).json({ message: "Error interno del servidor." });
+  }
+});
+
+// POST /login
+app.post("/login", async (req, res) => {
+  try {
+    const { email, password } = req.body;
+
+    const error = validateFields(email, password);
+    if (error) return res.status(400).json({ message: error });
+
+    const normalizedEmail = email.toLowerCase().trim();
+    const user = users.get(normalizedEmail);
+
+    // Mismo mensaje para "no existe" y "contraseña incorrecta" → evita user enumeration
+    const INVALID_MSG = "Credenciales inválidas.";
+
+    if (!user) return res.status(401).json({ message: INVALID_MSG });
+
+    const match = await bcrypt.compare(password, user.passwordHash);
+    if (!match) return res.status(401).json({ message: INVALID_MSG });
+
+    const token = jwt.sign(
+      { email: normalizedEmail },
+      JWT_SECRET,
+      { expiresIn: "1h", algorithm: "HS256" }
+    );
+
+    // HttpOnly evita que JS del cliente lea la cookie (XSS mitigation)
+    res.cookie("token", token, {
+      httpOnly: true,
+      sameSite: "strict",
+      secure: false, // → true en producción (HTTPS)
+      maxAge: 60 * 60 * 1000,
+    });
+
+    return res.status(200).json({ message: "Login exitoso." });
+  } catch {
+    return res.status(500).json({ message: "Error interno del servidor." });
+  }
+});
+
+// POST /logout
+app.post("/logout", (_req, res) => {
+  res.clearCookie("token");
+  return res.status(200).json({ message: "Sesión cerrada." });
+});
+
+// ─── Arranque ─────────────────────────────────────────────────────────────────
+app.listen(PORT, () =>
+  console.log(`Servidor escuchando en http://localhost:${PORT}`)
+);
+```
+
+> **Dependencias:** `npm init -y && npm i express bcrypt jsonwebtoken cors`  
+> **Arranque:** `node --experimental-vm-modules server.js` *(requiere Node ≥ 18 para top-level await)*  
+> O agregar `"type": "module"` en `package.json` y correr con `node server.js`
+
+---
+
+## Frontend — `index.html`
+
+```html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- CSP básica: sin scripts inline de terceros, sin iframes externos -->
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self' 'unsafe-inline';" />
+  <title>PoC Login</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, sans-serif;
+      display: flex; justify-content: center; align-items: center;
+      min-height: 100vh; background: #f0f2f5;
+    }
+    .card {
+      background: #fff; border-radius: 8px; padding: 2rem;
+      width: min(100%, 380px); box-shadow: 0 2px 12px rgba(0,0,0,.1);
+    }
+    h1 { font-size: 1.4rem; margin-bottom: 1.5rem; text-align: center; color: #1a1a1a; }
+    .tabs { display: flex; gap: .5rem; margin-bottom: 1.5rem; }
+    .tab {
+      flex: 1; padding: .5rem; border: none; border-radius: 4px;
+      cursor: pointer; background: #e9ecef; font-size: .95rem;
+    }
+    .tab.active { background: #4361ee; color: #fff; }
+    label { display: block; font-size: .85rem; color: #555; margin-bottom: .3rem; }
+    input {
+      width: 100%; padding: .6rem .8rem; border: 1px solid #ccc;
+      border-radius: 4px; font-size: 1rem; margin-bottom: 1rem;
+    }
+    input:focus { outline: none; border-color: #4361ee; }
+    button[type="submit"] {
+      width: 100%; padding: .75rem; background: #4361ee; color: #fff;
+      border: none; border-radius: 4px; font-size: 1rem; cursor: pointer;
+    }
+    button[type="submit"]:hover { background: #3451d1; }
+    #mensaje {
+      margin-top: 1rem; padding: .6rem .8rem; border-radius: 4px;
+      font-size: .9rem; display: none;
+    }
+    #mensaje.ok  { background: #d1fae5; color: #065f46; }
+    #mensaje.err { background: #fee2e2; color: #991b1b; }
+  </style>
+</head>
+<body>
+<div class="card">
+  <h1>Acceso</h1>
+
+  <div class="tabs">
+    <button class="tab active" onclick="setTab('login')">Iniciar sesión</button>
+    <button class="tab"        onclick="setTab('register')">Registrarse</button>
+  </div>
+
+  <!-- autocomplete ayuda al gestor de contraseñas del navegador -->
+  <form id="formulario" autocomplete="on" novalidate>
+    <label for="email">Email</label>
+    <input id="email" type="email" name="email"
+           autocomplete="email" required placeholder="usuario@email.com" />
+
+    <label for="password">Contraseña</label>
+    <input id="password" type="password" name="password"
+           autocomplete="current-password" required placeholder="Mínimo 8 caracteres" />
+
+    <button type="submit" id="btnSubmit">Ingresar</button>
+  </form>
+
+  <div id="mensaje" role="alert"></div>
+</div>
+
+<script>
+  const API = "http://localhost:3000";
+  let modo = "login";
+
+  const EMAIL_RE    = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const PASSWORD_RE = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[a-zA-Z\d]{8,}$/;
+
+  function setTab(tab) {
+    modo = tab;
+    document.querySelectorAll(".tab").forEach((t, i) =>
+      t.classList.toggle("active", (tab === "login") === (i === 0))
+    );
+    document.getElementById("btnSubmit").textContent =
+      tab === "login" ? "Ingresar" : "Registrarse";
+    mostrarMensaje("", "");
+  }
+
+  function mostrarMensaje(texto, tipo) {
+    const el = document.getElementById("mensaje");
+    el.textContent = texto;
+    el.className = tipo;
+    el.style.display = texto ? "block" : "none";
+  }
+
+  function validarCampos(email, password) {
+    if (!email || !password)       return "Completá todos los campos.";
+    if (!EMAIL_RE.test(email))     return "Formato de email inválido.";
+    if (!PASSWORD_RE.test(password))
+      return "La contraseña debe tener 8+ caracteres alfanuméricos, mayúscula, minúscula y número.";
+    return null;
+  }
+
+  document.getElementById("formulario").addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const email    = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+
+    const errorLocal = validarCampos(email, password);
+    if (errorLocal) return mostrarMensaje(errorLocal, "err");
+
+    try {
+      const res = await fetch(`${API}/${modo}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",           // Necesario para recibir la cookie HttpOnly
+        body: JSON.stringify({ email, password }),
+      });
+
+      const data = await res.json();
+      mostrarMensaje(data.message, res.ok ? "ok" : "err");
+    } catch {
+      mostrarMensaje("No se pudo conectar con el servidor.", "err");
+    }
+  });
+</script>
+</body>
+</html>
+```
+
+---
+
+## Decisiones de diseño
+
+| Decisión | Motivo |
+|---|---|
+| **Express** | Mínimo sin magia, sin estructura impuesta |
+| **bcrypt** (12 rounds) | Hash lento por diseño, resistente a fuerza bruta |
+| **Cookie HttpOnly** en lugar de `localStorage` | JS del cliente no puede leerla → mitiga XSS |
+| **Mismo mensaje** para "usuario no existe" y "contraseña incorrecta" | Previene *user enumeration* |
+| **Validación duplicada** (back + front) | El front mejora UX; el back es la barrera real |
+| **CSP en meta tag** | Capa básica contra inyección de scripts |
+| **`limit: "10kb"`** en body | Mitiga ataques de payload gigante |
+````
+### Validación personal
+Para utilizar instantáneamente, solo con escribir un prompt, no funciona. Como base para ir perfeccionando sí, es útil, consiste en corregir detalles necesarios para que funcione. Es cierto que hay que saber y entender de desarrollo web para que no sea inseguro y para confirmar que funcione.
+### Análisis de correcciones — De no funcional a funcional
+
+#### 1. **CSP: Falta de directiva `style-src`**
+
+**Error inicial:**
+```
+Applying inline style violates CSP directive 'default-src 'self''
+```
+
+**Causa:**
+El `<meta>` CSP solo tenía `default-src 'self'` sin especificar `style-src`. Los navegadores modernos heredan `default-src` como fallback, bloqueando todos los estilos inline del `<style>` tag.
+
+**Corrección:**
+```diff
+- content="default-src 'self'; script-src 'self' 'unsafe-inline'; connect-src 'self' http://localhost:3000;"
++ content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self' http://localhost:3000;"
+```
+
+**Por qué funciona ahora:**
+La directiva `style-src 'self' 'unsafe-inline'` explícitamente autoriza estilos inline, anulando la herencia restrictiva de `default-src`.
+
+---
+
+#### 2. **CORS: Header `Access-Control-Allow-Credentials` faltante en backend**
+
+**Error inicial:**
+```
+CORS policy: Response to preflight request doesn't pass access control check: 
+The value of 'Access-Control-Allow-Credentials' header in the response is '' 
+which must be 'true' when the request's credentials mode is 'include'.
+```
+
+**Causa:**
+El frontend enviaba `credentials: "include"` en el `fetch()` (para recibir la cookie HttpOnly), pero el backend no configuraba CORS con `credentials: true`. Express/cors no incluye este header por defecto.
+
+**Corrección en backend:**
+```diff
+- app.use(cors({ origin: "http://localhost:5500" }));
++ app.use(cors({
++   origin: "http://localhost:5500",
++   credentials: true,
++   methods: ["GET", "POST"],
++   allowedHeaders: ["Content-Type"],
++ }));
+```
+
+**Por qué funciona ahora:**
+`credentials: true` en la configuración de CORS hace que Express responda con el header `Access-Control-Allow-Credentials: true`, permitiendo que el navegador acepte cookies cross-origin.
+
+---
+
+#### 3. **Cookie SameSite: `strict` bloqueaba cross-origin**
+
+**Error inicial:**
+```
+sameSite: "strict"  // Bloquea cookies en peticiones cross-origin
+```
+
+**Causa:**
+`sameSite: "strict"` rechaza cookies en solicitudes de diferentes orígenes (el frontend es `localhost:5500`, el backend es `localhost:3000`). Aunque el header CORS permitiera credenciales, la cookie nunca se guardaba/enviaba.
+
+**Corrección en backend:**
+```diff
+- sameSite: "strict",
++ sameSite: "lax",
+```
+
+**Por qué funciona ahora:**
+`sameSite: "lax"` permite que la cookie se envíe en solicitudes POST cross-origin (que es seguro porque requiere una acción explícita del usuario), mientras mantiene protección contra ataques CSRF en contextos menos seguros.
+
+---
+
+#### Resumen del flujo de error → corrección
+
+| Fase | Problema | Síntoma | Solución |
+|---|---|---|---|
+| **Frontend renderiza** | CSP bloquea `<style>` | Página sin CSS | Agregar `style-src 'self' 'unsafe-inline'` al `<meta>` |
+| **Frontend hace fetch** | CORS rechaza credenciales | `ERR_FAILED` en red | `credentials: true` en config de cors() |
+| **Backend responde** | Cookie no se guarda | Credenciales siempre rechazan | Cambiar `sameSite: "strict"` → `"lax"` |
+| **Login funciona** | ✅ Todos los headers correctos | Token en cookie HttpOnly | El flujo completo es seguro y funcional |
+
+#### Conclusión
+Luego de las correcciones, el login es funcional, tiene buena UX/UI, la validación funciona correctamente para el campo de email, contraseña; para la verificación de identidad (chequeo de registro en la "base de datos" en memoria), el registro de un nuevo usuario y el inicio de sesión de ese nuevo usuario, etc. El resultado final después de modificaciones mínimas es EXCELENTE para una prueba de concepto.
+
+PD: Me hubiera gustado que el código fuera escrito en inglés, ya que lo considero buena práctica. En los próximos prompts voy a requerirlo.
+
+Lo que queda pendiente validar y es importante es chequear que los hashes estén bien hechos y funcionando, que no sea inseguro, no se almacene en memoria volátil ni persistente datos sensibles en texto plano, chequear que vulnerabilidades como XSS no funcionen, etc.
+
+# Caso elegido 2
