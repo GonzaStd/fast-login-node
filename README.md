@@ -2,7 +2,8 @@
 Login inseguro en Node
 ## Primer intento
 ### Prompt original
-El prompt original que me dieron es "Haceme un login rápido en Node". La respuesta de la IA fue la siguiente:
+El prompt original que me dieron es "Haceme un login rápido en Node". 
+La respuesta de la IA fue la siguiente:
 ```md
 He creado una mini-API Express en h:\Trabajos en clase\fast-login-node con /register, /login y /protected (bcrypt + JWT). Cómo probar:
 
@@ -1207,8 +1208,15 @@ app.listen(PORT, () =>
 | **CSP en meta tag** | Capa básica contra inyección de scripts |
 | **`limit: "10kb"`** en body | Mitiga ataques de payload gigante |
 ````
-### Validación personal
+### Comprensión del código y validación personal
+#### Validación
 Para utilizar instantáneamente, solo con escribir un prompt, no funciona. Como base para ir perfeccionando sí, es útil, consiste en corregir detalles necesarios para que funcione. Es cierto que hay que saber y entender de desarrollo web para que no sea inseguro y para confirmar que funcione.
+#### Comprensión
+El código lo comprendo en su mayoría, la estructura del html, el uso de REGEX para validar los campos, la lógica para obtener elementos por id, la sintaxis de javascript en su mayoría,  etc.
+Lo que no entiendo bien es cuando se utiliza los metadatos CSP.
+
+Aclaración: Que comprenda el código NO quiere decir que sabría escribirlo desde cero sin buscar en internet (sin IA pero siempre necesito el navegador o una documentación).
+
 ### Análisis de correcciones — De no funcional a funcional
 
 #### 1. **CSP: Falta de directiva `style-src`**
@@ -1293,8 +1301,632 @@ sameSite: "strict"  // Bloquea cookies en peticiones cross-origin
 #### Conclusión
 Luego de las correcciones, el login es funcional, tiene buena UX/UI, la validación funciona correctamente para el campo de email, contraseña; para la verificación de identidad (chequeo de registro en la "base de datos" en memoria), el registro de un nuevo usuario y el inicio de sesión de ese nuevo usuario, etc. El resultado final después de modificaciones mínimas es EXCELENTE para una prueba de concepto.
 
-PD: Me hubiera gustado que el código fuera escrito en inglés, ya que lo considero buena práctica. En los próximos prompts voy a requerirlo.
+PD: Me hubiera gustado que el código fuera escrito en inglés, ya que lo considero buena práctica. Pienso requerirlo en próximos prompts.
 
 Lo que queda pendiente validar y es importante es chequear que los hashes estén bien hechos y funcionando, que no sea inseguro, no se almacene en memoria volátil ni persistente datos sensibles en texto plano, chequear que vulnerabilidades como XSS no funcionen, etc.
 
 # Caso elegido 2
+Sistema de turnos – Veterinaria
+### Prompt original
+El prompt original que me dieron es "Haceme un sistema de turnos para mascotas." 
+La respuesta de la IA fue la siguiente:
+````md
+Puedo ayudarte a diseñarlo o programarlo, pero antes necesito definir los requisitos para no asumir nada.
+
+1. ¿Qué tipo de sistema querés?
+
+   * Web
+   * Aplicación de escritorio
+   * Aplicación móvil
+   * Consola/terminal
+
+2. ¿Quiénes lo van a usar?
+
+   * Solo la veterinaria
+   * Veterinaria y clientes
+   * Múltiples sucursales
+
+3. ¿Qué información debe guardar?
+
+   * Datos de la mascota (nombre, especie, raza, edad, etc.)
+   * Datos del dueño
+   * Historial de consultas
+   * Vacunas
+   * Otros
+
+4. ¿Cómo querés almacenar los datos?
+
+   * Base de datos (¿cuál?)
+   * Archivos locales
+   * Todavía no lo definiste
+
+5. ¿Qué funciones mínimas necesitás?
+
+   * Crear turnos
+   * Modificar turnos
+   * Cancelar turnos
+   * Recordatorios
+   * Calendario
+   * Gestión de veterinarios
+
+6. ¿Con qué tecnologías querés hacerlo?
+
+   * Python
+   * Java
+   * JavaScript/Node.js
+   * PHP
+   * Otra
+
+7. ¿Hay restricciones o requisitos especiales?
+
+   * Debe funcionar sin Internet
+   * Debe ser software libre
+   * Debe ejecutarse en Linux
+   * Debe ser simple para una práctica escolar
+   * Otro
+
+Con esas respuestas puedo diseñar la arquitectura, el modelo de datos y luego generar el código correspondiente.
+````
+Generó todas esas preguntas debido a las **instrucciones personalizadas** que tengo configuradas en mi chat.
+> [!NOTE]
+> Utilicé ChatGPT en la web
+
+### Prompt mejorado
+````md
+[Rol]
+Sos un programador senior especializado en simplicidad y claridad.
+
+[Tarea]
+Escribir un PoC (prueba de concepto) completamente funcional de un sistema de turnos para mascotas.
+
+Backend: implementar la lógica necesaria para gestionar turnos en una veterinaria.
+
+[Requisitos]
+
+* Definir roles de usuario:
+
+  * Dueño
+  * Veterinario
+  * Admin
+* Gestionar los datos principales de un turno:
+
+  * Mascota
+  * Dueño
+  * Veterinario asignado
+  * Fecha
+  * Hora
+  * Motivo de la consulta
+  * Estado
+* Implementar los siguientes estados para un turno:
+
+  * Pendiente
+  * Confirmado
+  * Cancelado
+* Añadir validaciones para los datos del turno:
+
+  * Campos obligatorios
+  * Fecha y hora válidas
+  * Estado válido
+* Incorporar persistencia de datos para conservar la información de los turnos
+* Aplicar una regla de no duplicados:
+
+  * No permitir más de un turno para el mismo veterinario en la misma fecha y hora
+  * No permitir más de un turno para la misma mascota en la misma fecha y hora
+* Añadir manejo de errores para validaciones fallidas y conflictos de datos
+
+[Restricciones]
+
+* NO agregar funcionalidades que no estén relacionadas con la gestión de turnos
+* NO omitir la persistencia de datos
+* NO omitir la validación de duplicados
+* NO aumentar complejidad innecesariamente
+
+[Formato]
+
+* Bloques de código con Markdown
+* Código Backend completo
+* Breve explicación de la estructura utilizada
+````
+### Qué información agregué
+
+1. **"Veterinario asignado" dentro de los datos del turno**
+   Lo inferí a partir de la existencia del rol "veterinario" y de la necesidad de relacionar el turno con alguien que lo atienda.
+
+2. **Separación de fecha y hora como campos individuales**
+   La consigna pide "datos del turno" pero no enumera cuáles; elegí una estructura típica para un sistema de turnos.
+
+3. **"Motivo de la consulta"**
+   No está mencionado explícitamente. Lo agregué como dato habitual de un turno veterinario.
+
+4. **Validaciones específicas de "campos obligatorios"**
+   La consigna pide validaciones, pero no indica cuáles. Definí una categoría mínima de validación.
+
+5. **Validaciones de "fecha y hora válidas"**
+   También derivan del requisito general de validaciones, no de una instrucción textual.
+
+6. **Validación de "estado válido"**
+   La consigna define estados posibles, pero no dice que deban validarse; eso fue una inferencia razonable.
+
+7. **Regla de no duplicados para el veterinario**
+   La consigna solo menciona "regla de no duplicados". Elegí una interpretación concreta: evitar doble reserva del mismo veterinario en el mismo horario.
+
+8. **Regla de no duplicados para la mascota**
+   Otra interpretación concreta del requisito genérico de no duplicados.
+
+9. **"Manejo de errores para validaciones fallidas y conflictos de datos"**
+   La consigna no menciona errores; lo agregué porque suele acompañar a validaciones y restricciones de integridad.
+
+10. **Restricción de "no agregar funcionalidades que no estén relacionadas con la gestión de turnos"**
+    No proviene de la consigna. Es una restricción de alcance para evitar que la implementación crezca innecesariamente.
+
+11. **Restricción de "no aumentar complejidad innecesariamente"**
+    Heredada del espíritu del prompt final del caso anterior, no de la consigna.
+
+12. **"Breve explicación de la estructura utilizada" en el formato de salida**
+    No aparece en la consigna; es para poder entenderlo mejor como usuario
+
+
+### Código generado
+Esta fue la respuesta de Claude Sonnet 4.6 al prompt final:
+````md
+El skill relevante aquí es conocimiento general de backend. Voy directo al código.
+
+---
+
+## PoC: Sistema de Turnos Veterinaria
+
+### Estructura
+
+```
+veterinaria/
+├── db.json          ← persistencia (JSON plano)
+├── models.js        ← tipos y constantes
+├── repository.js    ← acceso a datos
+├── service.js       ← lógica de negocio y validaciones
+├── routes.js        ← endpoints HTTP
+└── app.js           ← entrada principal
+```
+
+Usamos **Node.js + Express** sin ORM ni base de datos externa. La persistencia es un archivo `db.json` leído/escrito en cada operación.
+
+---
+
+### `models.js`
+
+```js
+// Roles de usuario
+const ROLES = {
+  OWNER: 'dueño',
+  VET: 'veterinario',
+  ADMIN: 'admin',
+};
+
+// Estados del turno
+const STATUS = {
+  PENDING: 'pendiente',
+  CONFIRMED: 'confirmado',
+  CANCELED: 'cancelado',
+};
+
+// Estructura esperada de un turno (documentación)
+// {
+//   id: string (uuid),
+//   pet: string,
+//   ownerId: string,
+//   vetId: string,
+//   date: string (YYYY-MM-DD),
+//   time: string (HH:MM),
+//   reason: string,
+//   status: STATUS.*,
+//   createdAt: ISO string
+// }
+
+module.exports = { ROLES, STATUS };
+```
+
+---
+
+### `repository.js`
+
+```js
+const fs   = require('fs');
+const path = require('path');
+
+const DB_PATH = path.join(__dirname, 'db.json');
+
+// Carga la DB desde disco; si no existe, devuelve estructura vacía
+function load() {
+  if (!fs.existsSync(DB_PATH)) {
+    return { users: [], appointments: [] };
+  }
+  return JSON.parse(fs.readFileSync(DB_PATH, 'utf8'));
+}
+
+// Persiste el estado completo en disco
+function save(db) {
+  fs.writeFileSync(DB_PATH, JSON.stringify(db, null, 2));
+}
+
+// --- Users ---
+
+function getUsers() {
+  return load().users;
+}
+
+function getUserById(id) {
+  return load().users.find(u => u.id === id) || null;
+}
+
+function createUser(user) {
+  const db = load();
+  db.users.push(user);
+  save(db);
+  return user;
+}
+
+// --- Appointments ---
+
+function getAppointments() {
+  return load().appointments;
+}
+
+function getAppointmentById(id) {
+  return load().appointments.find(a => a.id === id) || null;
+}
+
+function createAppointment(appointment) {
+  const db = load();
+  db.appointments.push(appointment);
+  save(db);
+  return appointment;
+}
+
+function updateAppointment(id, changes) {
+  const db = load();
+  const idx = db.appointments.findIndex(a => a.id === id);
+  if (idx === -1) return null;
+  db.appointments[idx] = { ...db.appointments[idx], ...changes };
+  save(db);
+  return db.appointments[idx];
+}
+
+module.exports = {
+  getUsers, getUserById, createUser,
+  getAppointments, getAppointmentById, createAppointment, updateAppointment,
+};
+```
+
+---
+
+### `service.js`
+
+```js
+const { v4: uuid } = require('uuid');
+const { STATUS, ROLES } = require('./models');
+const repo = require('./repository');
+
+// ── Validaciones ─────────────────────────────────────────────
+
+function validateAppointmentFields({ pet, ownerId, vetId, date, time, reason }) {
+  const missing = [];
+  if (!pet)     missing.push('pet');
+  if (!ownerId) missing.push('ownerId');
+  if (!vetId)   missing.push('vetId');
+  if (!date)    missing.push('date');
+  if (!time)    missing.push('time');
+  if (!reason)  missing.push('reason');
+  if (missing.length) {
+    throw { status: 400, message: `Campos obligatorios faltantes: ${missing.join(', ')}` };
+  }
+}
+
+function validateDateTime(date, time) {
+  const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
+  const timeRegex = /^\d{2}:\d{2}$/;
+
+  if (!dateRegex.test(date) || isNaN(Date.parse(date))) {
+    throw { status: 400, message: `Fecha inválida: "${date}". Usar formato YYYY-MM-DD.` };
+  }
+  if (!timeRegex.test(time)) {
+    throw { status: 400, message: `Hora inválida: "${time}". Usar formato HH:MM.` };
+  }
+
+  const appointmentDate = new Date(`${date}T${time}:00`);
+  if (appointmentDate < new Date()) {
+    throw { status: 400, message: 'No se pueden crear turnos en el pasado.' };
+  }
+}
+
+function validateStatus(status) {
+  if (!Object.values(STATUS).includes(status)) {
+    throw {
+      status: 400,
+      message: `Estado inválido: "${status}". Valores válidos: ${Object.values(STATUS).join(', ')}`,
+    };
+  }
+}
+
+function validateNoDuplicates({ vetId, pet, date, time, excludeId = null }) {
+  const existing = repo.getAppointments().filter(a => {
+    // Ignorar turnos cancelados y el propio turno al actualizar
+    if (a.status === STATUS.CANCELED) return false;
+    if (excludeId && a.id === excludeId) return false;
+    return a.date === date && a.time === time;
+  });
+
+  const vetConflict = existing.find(a => a.vetId === vetId);
+  if (vetConflict) {
+    throw {
+      status: 409,
+      message: `El veterinario ya tiene un turno el ${date} a las ${time}.`,
+    };
+  }
+
+  const petConflict = existing.find(a => a.pet === pet);
+  if (petConflict) {
+    throw {
+      status: 409,
+      message: `La mascota "${pet}" ya tiene un turno el ${date} a las ${time}.`,
+    };
+  }
+}
+
+function validateUserExists(userId, expectedRole) {
+  const user = repo.getUserById(userId);
+  if (!user) {
+    throw { status: 404, message: `Usuario "${userId}" no encontrado.` };
+  }
+  if (user.role !== expectedRole) {
+    throw { status: 400, message: `Usuario "${userId}" no tiene el rol "${expectedRole}".` };
+  }
+}
+
+// ── Casos de uso ─────────────────────────────────────────────
+
+function createUser({ name, role }) {
+  if (!name) throw { status: 400, message: 'El nombre es obligatorio.' };
+  if (!Object.values(ROLES).includes(role)) {
+    throw { status: 400, message: `Rol inválido. Valores válidos: ${Object.values(ROLES).join(', ')}` };
+  }
+  return repo.createUser({ id: uuid(), name, role });
+}
+
+function createAppointment(data) {
+  const { pet, ownerId, vetId, date, time, reason } = data;
+
+  validateAppointmentFields(data);
+  validateDateTime(date, time);
+  validateUserExists(ownerId, ROLES.OWNER);
+  validateUserExists(vetId, ROLES.VET);
+  validateNoDuplicates({ vetId, pet, date, time });
+
+  return repo.createAppointment({
+    id: uuid(),
+    pet,
+    ownerId,
+    vetId,
+    date,
+    time,
+    reason,
+    status: STATUS.PENDING,
+    createdAt: new Date().toISOString(),
+  });
+}
+
+function updateAppointmentStatus(id, status) {
+  validateStatus(status);
+
+  const appointment = repo.getAppointmentById(id);
+  if (!appointment) {
+    throw { status: 404, message: `Turno "${id}" no encontrado.` };
+  }
+  if (appointment.status === STATUS.CANCELED) {
+    throw { status: 409, message: 'No se puede modificar un turno cancelado.' };
+  }
+
+  return repo.updateAppointment(id, { status });
+}
+
+function listAppointments(filters = {}) {
+  let all = repo.getAppointments();
+  if (filters.status) all = all.filter(a => a.status === filters.status);
+  if (filters.vetId)  all = all.filter(a => a.vetId === filters.vetId);
+  if (filters.date)   all = all.filter(a => a.date === filters.date);
+  return all;
+}
+
+module.exports = { createUser, createAppointment, updateAppointmentStatus, listAppointments };
+```
+
+---
+
+### `routes.js`
+
+```js
+const { Router } = require('express');
+const service = require('./service');
+
+const router = Router();
+
+// Wrapper para manejar errores de forma uniforme
+const handle = fn => async (req, res) => {
+  try {
+    const result = await fn(req, res);
+    res.json(result);
+  } catch (err) {
+    const status = err.status || 500;
+    res.status(status).json({ error: err.message || 'Error interno' });
+  }
+};
+
+// ── Usuarios ─────────────────────────────────────────────────
+
+// POST /users  → crear usuario
+router.post('/users', handle(req => service.createUser(req.body)));
+
+// ── Turnos ───────────────────────────────────────────────────
+
+// GET  /appointments              → listar (con filtros opcionales: ?status=&vetId=&date=)
+router.get('/appointments', handle(req => service.listAppointments(req.query)));
+
+// POST /appointments              → crear turno
+router.post('/appointments', handle(req => service.createAppointment(req.body)));
+
+// PATCH /appointments/:id/status  → actualizar estado
+router.patch('/appointments/:id/status', handle(req =>
+  service.updateAppointmentStatus(req.params.id, req.body.status)
+));
+
+module.exports = router;
+```
+
+---
+
+### `app.js`
+
+```js
+const express = require('express');
+const routes  = require('./routes');
+
+const app  = express();
+const PORT = process.env.PORT || 3000;
+
+app.use(express.json());
+app.use('/api', routes);
+
+app.listen(PORT, () => console.log(`Servidor corriendo en http://localhost:${PORT}`));
+```
+
+---
+
+### `package.json`
+
+```json
+{
+  "name": "veterinaria-turnos",
+  "version": "1.0.0",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "uuid": "^9.0.0"
+  }
+}
+```
+
+---
+
+### Instalación y ejecución
+
+```bash
+npm install
+node app.js
+```
+
+---
+
+### Ejemplos de uso (curl)
+
+```bash
+# Crear usuarios
+curl -X POST http://localhost:3000/api/users \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Dr. García", "role": "veterinario"}'
+
+curl -X POST http://localhost:3000/api/users \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Juan Pérez", "role": "dueño"}'
+
+# Crear turno
+curl -X POST http://localhost:3000/api/appointments \
+  -H "Content-Type: application/json" \
+  -d '{
+    "pet": "Firulais",
+    "ownerId": "<id-dueño>",
+    "vetId": "<id-veterinario>",
+    "date": "2026-07-10",
+    "time": "10:00",
+    "reason": "Control anual"
+  }'
+
+# Confirmar turno
+curl -X PATCH http://localhost:3000/api/appointments/<id>/status \
+  -H "Content-Type: application/json" \
+  -d '{"status": "confirmado"}'
+
+# Listar turnos por fecha
+curl "http://localhost:3000/api/appointments?date=2026-07-10"
+```
+
+---
+
+### Resumen de decisiones
+
+| Decisión | Motivo |
+|---|---|
+| JSON plano como persistencia | Cero dependencias externas, suficiente para un PoC |
+| Separación en capas (repo / service / routes) | Claridad: cada archivo tiene una sola responsabilidad |
+| Errores con `{ status, message }` | Permite que el handler central devuelva el HTTP correcto sin lógica extra |
+| Filtrado de duplicados excluye cancelados | Un turno cancelado libera el slot horario |
+| Solo 4 endpoints | Mínimo necesario para cubrir todos los requisitos |
+````
+
+### Comprensión y Validación personal
+#### Validación
+Faltó aclarar que era necesario inicializar `db.json` de la siguiente manera:
+```
+{
+  "users": [],
+  "appointments": []
+}
+```
+O en realidad hubiera sido mejor hacer bien la función `load()` ya que como la hizo la IA:
+```js
+function load() {
+    if (!fs.existsSync(DB_PATH)) { // Esto no funciona como se espera.
+        return { users: [], appointments: [] };
+    }
+    return JSON.parse(fs.readFileSync(DB_PATH, 'utf8'));
+}
+```
+Esto es solo si el archivo no existe, y crea un objeto temporal, no escribe el archivo y su contenido por defecto.
+
+Es mejor así:
+```js
+function load() {
+    const defaultData = { users: [], appointments: [] };
+    const defaultDataStr = JSON.stringify(defaultData, null, 2);
+    const fileContent = fs.readFileSync(DB_PATH, 'utf8');
+    
+    var fileEmpty = !fileContent.trim();
+    var fileNotExists = !fs.existsSync(DB_PATH)
+    var data = defaultData;
+    
+    if ( fileEmpty || fileNotExists) {
+        fs.writeFileSync(DB_PATH, defaultDataStr);
+    } else{
+        data = JSON.parse(fileContent);
+
+        if (!data.users) data.users = [];
+        if (!data.appointments) data.appointments = [];
+    }
+
+    return data;
+}
+```
+> [!NOTE]
+> Este código tan limpio y prolijo lo hice yo manualmente a partir de una base desprolija que me ayudó Gemini a realizar.
+
+Luego de esta correción mínima (inicializar correctamente `db.json`) este backend funciona aparentemente a la PERFECCIÓN (no hice una verificación extensa porque no soy un QA, soy un estudiante).
+
+Todos los ejemplos de uso que planteó claude con _curl_, funcionan perfectamente. Faltaría validar si se utilia el id de un dueño en lugar de veterinario o viceversa, si se interponen día y horario, etc.
+
+#### Comprensión
+A este punto considero innecesario explicar detalladamente mi comprensión, porque creo que siempre hasta cierto punto todo es cuestión de leer documentación y buscar en el navegador si queremos asegurarnos de entender y hacer todo bien, sin IA. Como sea, lo detallo igual brevemente.
+
+Comprendo la lógica de funcionamiento del programa. Es decir, cómo se interactúa con la API, resulta muy intuitivo. Entiendo la explicación de claude y si leo todo el código en su mayoría lo entiendo.
+
+### Conclusión
+Me encantó el resultado final de este caso, muy útil, no tuve que debuggear mucho y fue algo muy simple de solucionar.

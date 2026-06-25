@@ -1,0 +1,27 @@
+{
+  "users": [
+    {
+      "id": "00808a0c-6188-4d14-aeff-3d83b318bead",
+      "name": "Dr. García",
+      "role": "veterinario"
+    },
+    {
+      "id": "3d7c8fe4-fe2a-446e-bdae-012ed0fa6deb",
+      "name": "Juan Pérez",
+      "role": "dueño"
+    }
+  ],
+  "appointments": [
+    {
+      "id": "0cd57449-60d6-494f-933a-0d1f72cfe7ff",
+      "pet": "Firulais",
+      "ownerId": "3d7c8fe4-fe2a-446e-bdae-012ed0fa6deb",
+      "vetId": "00808a0c-6188-4d14-aeff-3d83b318bead",
+      "date": "2026-07-10",
+      "time": "10:00",
+      "reason": "Control anual",
+      "status": "confirmado",
+      "createdAt": "2026-06-25T00:56:32.246Z"
+    }
+  ]
+}
